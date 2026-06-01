@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>MISS AKILIANOS 2026 — Live Judging System</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Share+Tech+Mono&family=Barlow+Condensed:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:       #07090c;
+  --surface:  #0e1219;
+  --card:     #111820;
+  --raised:   #161e28;
+  --border:   #1c2636;
+  --border2:  #263040;
+  --text:     #eef2f7;
+  --muted:    #7a8fa8;
+  --dim:      #38485a;
+  --gold:     #d4a843;
+  --gold2:    #f0c060;
+  --gold3:    #fff0c0;
+  --green:    #0ecf8a;
+  --green2:   #00f5a8;
+  --red:      #ff5a5a;
+  --pink:     #ff6eb4;
+  --blue:     #4a9eff;
+  --mono:     'Share Tech Mono', monospace;
+  --display:  'Barlow Condensed', sans-serif;
+  --serif:    'Cinzel', serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--display);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+/* ── STARFIELD BG ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 10%, rgba(212,168,67,.06) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 90%, rgba(14,207,138,.04) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 60% at 50% 50%, rgba(74,158,255,.03) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* ── VIEWS ── */
+.view { position: relative; z-index: 1; display: none; flex-direction: column; min-height: 100vh; }
+.view.active { display: flex; }
+
+/* ══════════════════════════════════
+   LOGIN / EVENT SELECTION VIEW
+══════════════════════════════════ */
+#loginView {
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: radial-gradient(ellipse 100% 80% at 50% 0%, rgba(212,168,67,.08) 0%, transparent 60%);
+}
+
+.login-card {
+  width: 100%; max-width: 440px;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 24px;
+  padding: 40px 36px;
+  box-shadow: 0 32px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(212,168,67,.08);
+  animation: fadeUp .5s ease;
+}
+
+.login-crown {
+  text-align: center;
+  margin-bottom: 28px;
+}
+.crown-icon {
+  display: inline-flex;
+  align-items: center; justify-content: center;
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(212,168,67,.2), rgba(212,168,67,.05));
+  border: 2px solid rgba(212,168,67,.4);
+  margin-bottom: 14px;
+  box-shadow: 0 0 30px rgba(212,168,67,.2);
+}
+.crown-icon svg { width: 36px; height: 36px; fill: var(--gold); }
+.login-title { font-family: var(--serif); font-size: 22px; font-weight: 900; color: var(--gold2); letter-spacing: .06em; text-transform: uppercase; }
+.login-sub { font-family: var(--mono); font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .2em; margin-top: 4px; }
+
+/* EVENT SELECTOR */
+.event-selector { margin-bottom: 24px; }
+.field-label { font-family: var(--mono); font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .12em; margin-bottom: 8px; display: block; }
+
+.event-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.event-btn {
+  padding: 14px 10px; border-radius: 14px; border: 2px solid var(--border2);
+  background: var(--card); cursor: pointer; text-align: center;
+  transition: all .2s; color: var(--muted); font-family: var(--display);
+}
+.event-btn:hover { border-color: var(--gold); color: var(--text); }
+.event-btn.selected { border-color: var(--gold); background: rgba(212,168,67,.1); color: var(--gold2); }
+.event-btn .ev-icon { font-size: 26px; display: block; margin-bottom: 6px; }
+.event-btn .ev-name { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; display: block; }
+.event-btn .ev-sub { font-family: var(--mono); font-size: 9px; color: inherit; display: block; margin-top: 2px; opacity: .7; }
+
+/* JUDGE SELECTOR */
+.judge-selector { margin-bottom: 18px; }
+.judge-select {
+  width: 100%; padding: 13px 16px;
+  background: var(--card); border: 1px solid var(--border2);
+  border-radius: 12px; color: var(--text);
+  font-family: var(--mono); font-size: 13px;
+  outline: none; cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237a8fa8' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+.judge-select option { background: #0e1219; }
+.judge-select:focus { border-color: var(--gold); }
+
+/* PASSWORD */
+.pw-field { margin-bottom: 24px; position: relative; }
+.pw-input {
+  width: 100%; padding: 13px 16px;
+  background: var(--card); border: 1px solid var(--border2);
+  border-radius: 12px; color: var(--text);
+  font-family: var(--mono); font-size: 15px; letter-spacing: .1em;
+  outline: none;
+}
+.pw-input:focus { border-color: var(--gold); }
+.pw-input::placeholder { color: var(--dim); letter-spacing: .04em; }
+
+.login-error {
+  background: rgba(255,90,90,.1); border: 1px solid rgba(255,90,90,.3);
+  border-radius: 10px; padding: 10px 14px;
+  font-family: var(--mono); font-size: 11px; color: var(--red);
+  margin-bottom: 16px; display: none;
+}
+.login-error.show { display: block; }
+
+.btn-login {
+  width: 100%; padding: 16px;
+  background: linear-gradient(135deg, var(--gold), #c49030);
+  border: none; border-radius: 14px;
+  font-family: var(--serif); font-size: 14px; font-weight: 700;
+  color: #07090c; letter-spacing: .12em; text-transform: uppercase;
+  cursor: pointer; transition: filter .2s, transform .1s;
+  box-shadow: 0 8px 24px rgba(212,168,67,.25);
+}
+.btn-login:hover { filter: brightness(1.1); }
+.btn-login:active { transform: scale(.98); }
+.btn-login:disabled { opacity: .5; cursor: not-allowed; filter: none; }
+
+/* ══════════════════════════════════
+   HEADER
+══════════════════════════════════ */
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 20px;
+  display: flex; flex-wrap: wrap;
+  align-items: center; justify-content: space-between;
+  gap: 10px; flex-shrink: 0;
+  position: relative; z-index: 10;
+}
+
+.hdr-brand { display: flex; align-items: center; gap: 10px; }
+.hdr-icon {
+  background: rgba(212,168,67,.12);
+  border: 1px solid rgba(212,168,67,.3);
+  border-radius: 10px; padding: 7px;
+  display: flex; align-items: center; justify-content: center;
+}
+.hdr-icon svg { width: 18px; height: 18px; fill: var(--gold); }
+.hdr-sub { font-family: var(--mono); font-size: 8px; color: var(--gold); letter-spacing: .18em; text-transform: uppercase; }
+.hdr-title { font-family: var(--serif); font-size: 14px; font-weight: 700; color: #fff; letter-spacing: .08em; }
+
+.hdr-center { display: flex; align-items: center; gap: 8px; }
+.event-pill {
+  padding: 4px 12px; border-radius: 20px;
+  font-family: var(--mono); font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .1em;
+}
+.event-pill.prelim { background: rgba(74,158,255,.15); color: var(--blue); border: 1px solid rgba(74,158,255,.3); }
+.event-pill.corona { background: rgba(212,168,67,.15); color: var(--gold2); border: 1px solid rgba(212,168,67,.3); }
+
+.live-badge {
+  display: flex; align-items: center; gap: 5px;
+  font-family: var(--mono); font-size: 9px; color: var(--green);
+  background: rgba(14,207,138,.1); border: 1px solid rgba(14,207,138,.25);
+  padding: 4px 10px; border-radius: 20px;
+}
+.live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: livePulse 1.2s infinite; }
+
+.hdr-right { display: flex; align-items: center; gap: 10px; }
+.judge-pill {
+  font-family: var(--mono); font-size: 10px;
+  padding: 5px 12px; border-radius: 20px;
+  background: var(--raised); border: 1px solid var(--border2);
+  color: var(--text);
+}
+.judge-pill span { color: var(--gold2); font-weight: 700; }
+
+.btn-logout {
+  font-family: var(--mono); font-size: 10px;
+  padding: 5px 12px; border-radius: 8px;
+  background: transparent; border: 1px solid rgba(255,90,90,.3);
+  color: var(--red); cursor: pointer; transition: background .2s;
+}
+.btn-logout:hover { background: rgba(255,90,90,.08); }
+
+/* ══════════════════════════════════
+   SCORING VIEW
+══════════════════════════════════ */
+#scoringView main {
+  flex: 1; padding: 16px 20px;
+  max-width: 1100px; width: 100%;
+  margin: 0 auto;
+  display: flex; flex-direction: column; gap: 16px;
+}
+
+/* CANDIDATE SPOTLIGHT */
+.spotlight {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 20px; padding: 18px 22px;
+  display: flex; flex-wrap: wrap;
+  align-items: center; justify-content: space-between;
+  gap: 14px; position: relative; overflow: hidden;
+}
+.spotlight-bar {
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--gold), var(--gold2), var(--green));
+}
+
+.cand-avatar {
+  width: 56px; height: 56px; border-radius: 50%;
+  background: rgba(212,168,67,.1); border: 2px solid rgba(212,168,67,.35);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 20px rgba(212,168,67,.15);
+  flex-shrink: 0;
+}
+.cand-avatar svg { width: 28px; height: 28px; fill: var(--gold); }
+
+.cand-meta { flex: 1; min-width: 0; }
+.cand-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
+.badge {
+  font-family: var(--mono); font-size: 9px; font-weight: 700;
+  padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: .08em;
+  display: inline-flex; align-items: center; gap: 3px;
+}
+.badge-gold  { background: rgba(212,168,67,.12); color: var(--gold2);  border: 1px solid rgba(212,168,67,.3); }
+.badge-green { background: rgba(14,207,138,.1);  color: var(--green);  border: 1px solid rgba(14,207,138,.3); }
+.badge-blue  { background: rgba(74,158,255,.1);  color: var(--blue);   border: 1px solid rgba(74,158,255,.3); }
+
+.cand-name { font-family: var(--serif); font-size: 28px; font-weight: 900; color: #fff; text-transform: uppercase; letter-spacing: .04em; line-height: 1.1; }
+.cand-role { font-family: var(--mono); font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: .15em; margin-top: 3px; }
+
+.nav-row { display: flex; align-items: center; gap: 8px; }
+.btn-nav {
+  padding: 9px; border-radius: 10px;
+  background: var(--raised); border: 1px solid var(--border2);
+  color: var(--muted); cursor: pointer; transition: all .2s;
+}
+.btn-nav:hover:not(:disabled) { color: #fff; border-color: var(--border2); background: #1e2a38; }
+.btn-nav:disabled { opacity: .3; cursor: not-allowed; }
+.btn-nav svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2.5; display: block; }
+
+.jump-wrap {
+  background: var(--card); border: 1px solid var(--border2);
+  border-radius: 10px; padding: 7px 12px; min-width: 120px; text-align: center;
+}
+.jump-lbl { font-family: var(--mono); font-size: 8px; color: var(--dim); text-transform: uppercase; display: block; margin-bottom: 2px; }
+.jump-sel {
+  background: transparent; color: #fff; font-weight: 700;
+  font-family: var(--mono); font-size: 12px; border: none; outline: none;
+  cursor: pointer; width: 100%; text-align: center;
+}
+.jump-sel option { background: #0e1219; color: #e2e8f0; }
+
+.btn-next {
+  display: flex; align-items: center; gap: 6px;
+  padding: 9px 16px; border-radius: 10px;
+  background: var(--green); color: #07090c;
+  font-family: var(--mono); font-size: 11px; font-weight: 900;
+  text-transform: uppercase; letter-spacing: .1em;
+  border: none; cursor: pointer; transition: filter .2s;
+  white-space: nowrap;
+}
+.btn-next:hover { filter: brightness(1.1); }
+.btn-next svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.5; }
+
+/* LIVE SCOREBOARD */
+.scoreboard {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 20px; padding: 18px 22px;
+}
+.sb-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 14px;
+  font-family: var(--mono); font-size: 9px; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .12em;
+}
+.sb-live { color: var(--green); animation: livePulse 1.5s infinite; }
+
+.board-row {
+  background: #0d1520; border: 1px solid var(--border);
+  border-radius: 14px; padding: 14px;
+  display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 10px;
+}
+
+.profile-block {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(255,255,255,.02); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px 14px; min-width: 150px; flex-shrink: 0;
+}
+.profile-num {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: rgba(212,168,67,.1); border: 1px solid rgba(212,168,67,.3);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--gold);
+}
+.profile-name { font-family: var(--serif); font-size: 16px; font-weight: 700; color: #fff; text-transform: uppercase; }
+.profile-status { font-family: var(--mono); font-size: 8px; color: var(--dim); text-transform: uppercase; }
+
+.judges-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center; }
+
+.judge-card {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 9px 8px; border-radius: 12px; border: 1px solid var(--border);
+  background: rgba(255,255,255,.02); text-align: center;
+  min-width: 82px; cursor: pointer; transition: all .2s;
+}
+.judge-card:hover { background: rgba(255,255,255,.04); }
+.judge-card.active { background: rgba(14,207,138,.07); border-color: var(--green); box-shadow: 0 0 12px rgba(14,207,138,.2); transform: scale(1.04); }
+.judge-card.mine { border-color: var(--gold); background: rgba(212,168,67,.06); }
+.judge-card.mine.active { border-color: var(--gold2); background: rgba(212,168,67,.12); box-shadow: 0 0 14px rgba(212,168,67,.2); }
+
+.j-avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-weight: 700; font-size: 10px;
+  margin-bottom: 4px; transition: background .2s, color .2s;
+}
+.j-avatar.idle { background: var(--raised); color: #94a3b8; }
+.j-avatar.act  { background: var(--green); color: #07090c; }
+.j-avatar.mine-idle { background: rgba(212,168,67,.2); color: var(--gold2); }
+.j-avatar.mine-act  { background: var(--gold); color: #07090c; }
+
+.j-name { font-family: var(--mono); font-size: 8px; color: var(--muted); max-width: 70px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.j-you  { font-family: var(--mono); font-size: 8px; color: var(--gold); font-weight: 700; }
+.j-score { font-family: var(--mono); font-size: 13px; font-weight: 700; margin-top: 3px; }
+.j-score.set   { color: #fff; }
+.j-score.unset { color: var(--dim); }
+
+.avg-card {
+  flex-shrink: 0;
+  background: linear-gradient(160deg, rgba(212,168,67,.18), rgba(180,120,20,.05));
+  border: 2px solid rgba(212,168,67,.35); border-radius: 14px;
+  padding: 12px 16px; text-align: center; min-width: 108px;
+  box-shadow: 0 0 20px rgba(212,168,67,.1);
+}
+.avg-lbl { font-family: var(--mono); font-size: 8px; color: var(--gold); text-transform: uppercase; letter-spacing: .12em; font-weight: 700; }
+.avg-val { font-family: var(--mono); font-size: 32px; font-weight: 900; color: var(--gold2); letter-spacing: -.02em; }
+.avg-sub { font-family: var(--mono); font-size: 8px; color: var(--dim); margin-top: 2px; }
+
+/* BOTTOM GRID */
+.bottom-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 16px; }
+@media(max-width:700px) { .bottom-grid { grid-template-columns: 1fr; } }
+
+/* GUIDE PANEL */
+.guide-panel {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: 20px; padding: 20px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+}
+.gp-title {
+  font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em;
+  color: #fff; margin-bottom: 12px;
+  display: flex; align-items: center; gap: 7px;
+}
+.gp-title svg { width: 15px; height: 15px; stroke: var(--green); fill: none; stroke-width: 2; }
+
+.judge-box {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px; margin-bottom: 12px;
+}
+.jb-lbl { font-family: var(--mono); font-size: 8px; color: var(--dim); text-transform: uppercase; }
+.jb-name { font-family: var(--serif); font-size: 17px; font-weight: 700; color: var(--gold2); margin-top: 3px; }
+.jb-desc { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+
+.stats { background: rgba(255,255,255,.02); border: 1px solid rgba(255,255,255,.04); border-radius: 10px; padding: 12px; }
+.stat-row { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10px; color: var(--muted); margin-bottom: 5px; }
+.stat-row:last-child { margin: 0; }
+.sv { color: #fff; font-weight: 700; }
+.sv.g { color: var(--green); }
+.sv.gold { color: var(--gold2); }
+
+.btn-advance {
+  width: 100%; padding: 14px; border-radius: 12px;
+  background: linear-gradient(90deg, var(--green), #00e096);
+  color: #07090c; font-family: var(--mono); font-size: 11px; font-weight: 900;
+  text-transform: uppercase; letter-spacing: .12em; border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  transition: filter .2s; box-shadow: 0 4px 20px rgba(14,207,138,.15);
+}
+.btn-advance:hover { filter: brightness(1.1); }
+.btn-advance svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2.5; }
+
+/* KEYPAD */
+.keypad-panel {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: 20px; padding: 20px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+
+.disp-hdr { display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; }
+.disp-limit { font-size: 9px; background: var(--raised); padding: 2px 8px; border-radius: 5px; color: #94a3b8; }
+
+.score-display {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 14px 18px;
+  display: flex; align-items: center; justify-content: space-between;
+  min-height: 68px; box-shadow: inset 0 2px 8px rgba(0,0,0,.4);
+}
+.disp-judge { font-family: var(--mono); font-size: 10px; color: var(--muted); text-transform: uppercase; }
+.disp-val { font-family: var(--mono); font-size: 38px; font-weight: 900; color: var(--green); letter-spacing: -.02em; }
+.disp-den { font-family: var(--mono); font-size: 10px; color: var(--dim); align-self: flex-end; margin-bottom: 5px; }
+
+.keypad-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; }
+.key {
+  padding: 13px 8px; border-radius: 11px;
+  font-family: var(--mono); font-weight: 700;
+  border: none; cursor: pointer; transition: transform .1s, filter .1s;
+  user-select: none; -webkit-user-select: none;
+}
+.key:active { transform: scale(.93); }
+.key-ac   { background: rgba(255,90,90,.12); color: var(--red); border: 1px solid rgba(255,90,90,.25); font-size: 12px; }
+.key-ac:hover { background: rgba(255,90,90,.2); }
+.key-10   { background: rgba(14,207,138,.1); color: var(--green); border: 1px solid rgba(14,207,138,.3); font-size: 15px; }
+.key-10:hover { background: rgba(14,207,138,.2); }
+.key-bs   { background: var(--raised); color: #94a3b8; border: 1px solid var(--border2); font-size: 16px; }
+.key-bs:hover { background: var(--border); }
+.key-num  { background: var(--card); color: #e2e8f0; border: 1px solid var(--border2); font-size: 19px; }
+.key-num:hover { background: var(--raised); }
+.key-dot  { background: var(--card); color: #e2e8f0; border: 1px solid var(--border2); font-size: 19px; }
+.key-dot:hover { background: var(--raised); }
+.key-blank { visibility: hidden; }
+
+.btn-confirm {
+  width: 100%; padding: 14px; border-radius: 12px;
+  font-family: var(--mono); font-size: 12px; font-weight: 900;
+  text-transform: uppercase; letter-spacing: .12em;
+  border: none; cursor: pointer; transition: all .2s;
+}
+.btn-confirm.on  { background: var(--green); color: #07090c; box-shadow: 0 0 24px rgba(14,207,138,.3); }
+.btn-confirm.on:hover { filter: brightness(1.1); }
+.btn-confirm.off { background: var(--raised); color: var(--dim); cursor: not-allowed; border: 1px solid var(--border); }
+
+.skip-link { text-align: center; }
+.skip-link button { background: none; border: none; font-family: var(--mono); font-size: 10px; color: var(--gold); text-decoration: underline; cursor: pointer; opacity: .7; }
+.skip-link button:hover { opacity: 1; }
+
+/* ══════════════════════════════════
+   LEADERBOARD VIEW
+══════════════════════════════════ */
+#lbView main {
+  flex: 1; padding: 20px;
+  max-width: 820px; width: 100%;
+  margin: 0 auto;
+}
+
+.lb-card {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: 24px; padding: 28px 28px;
+  position: relative; overflow: hidden;
+}
+.lb-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+  background: linear-gradient(90deg, var(--gold), var(--gold2), #d97706);
+}
+
+.lb-hdr { text-align: center; margin-bottom: 24px; }
+.lb-trophy { display: block; margin: 0 auto 12px; width: 52px; height: 52px; stroke: var(--gold); fill: none; stroke-width: 1.5; filter: drop-shadow(0 0 12px rgba(212,168,67,.4)); }
+.lb-title { font-family: var(--serif); font-size: 28px; font-weight: 900; text-transform: uppercase; letter-spacing: .08em; color: #fff; }
+.lb-sub { font-family: var(--mono); font-size: 9px; color: var(--green); text-transform: uppercase; letter-spacing: .18em; margin-top: 4px; }
+
+.lb-list { display: flex; flex-direction: column; gap: 7px; max-height: 500px; overflow-y: auto; padding-right: 4px; }
+
+.lb-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 13px 16px; border-radius: 14px; border: 1px solid transparent;
+  animation: fadeUp .3s ease;
+}
+.lb-r1 { background: rgba(212,168,67,.08); border-color: rgba(212,168,67,.25); }
+.lb-r2 { background: rgba(203,213,225,.06); border-color: rgba(203,213,225,.12); }
+.lb-r3 { background: rgba(180,100,20,.08); border-color: rgba(180,100,20,.2); }
+.lb-rn { background: rgba(255,255,255,.02); border-color: var(--border); }
+
+.lb-left { display: flex; align-items: center; gap: 12px; }
+.rank-circle {
+  width: 30px; height: 30px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-weight: 900; font-size: 12px; flex-shrink: 0;
+}
+.rc1 { background: var(--gold); color: #07090c; }
+.rc2 { background: #cbd5e1; color: #07090c; }
+.rc3 { background: #d97706; color: #fff; }
+.rcn { background: var(--raised); color: var(--muted); }
+
+.lb-name { font-family: var(--serif); font-size: 19px; font-weight: 700; letter-spacing: .03em; }
+.lb-name.t3 { color: #fff; }
+.lb-name.ot { color: #94a3b8; }
+.lb-judges { font-family: var(--mono); font-size: 8px; color: var(--dim); text-transform: uppercase; margin-top: 2px; }
+
+.lb-right { display: flex; align-items: center; gap: 5px; }
+.lb-avg { font-family: var(--mono); font-size: 24px; font-weight: 900; }
+.lb-avg.t3 { color: var(--gold2); }
+.lb-avg.ot { color: #94a3b8; }
+.lb-al { font-family: var(--mono); font-size: 8px; color: var(--dim); align-self: flex-end; margin-bottom: 2px; }
+
+.lb-foot {
+  margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--border);
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+}
+.btn-back-lb { background: none; border: none; font-family: var(--mono); font-size: 10px; color: var(--muted); cursor: pointer; display: flex; align-items: center; gap: 5px; transition: color .2s; }
+.btn-back-lb:hover { color: #fff; }
+.btn-reset-lb { padding: 9px 18px; border-radius: 10px; background: rgba(255,90,90,.08); color: var(--red); font-family: var(--mono); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; border: 1px solid rgba(255,90,90,.2); cursor: pointer; transition: background .2s; }
+.btn-reset-lb:hover { background: rgba(255,90,90,.15); }
+
+/* ══════════════════════════════════
+   TOAST
+══════════════════════════════════ */
+#toast {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+  background: var(--surface); border: 1px solid var(--border2);
+  padding: 11px 18px; border-radius: 14px;
+  font-family: var(--mono); font-size: 11px; color: var(--text);
+  display: flex; align-items: center; gap: 9px;
+  box-shadow: 0 8px 32px rgba(0,0,0,.6);
+  z-index: 9999; opacity: 0; pointer-events: none;
+  transition: opacity .3s; white-space: nowrap;
+}
+#toast.show { opacity: 1; }
+
+/* ══════════════════════════════════
+   FOOTER
+══════════════════════════════════ */
+footer {
+  border-top: 1px solid var(--border);
+  background: rgba(11,14,18,.9);
+  padding: 8px; text-align: center;
+  font-family: var(--mono); font-size: 8px; color: var(--dim);
+  text-transform: uppercase; letter-spacing: .15em;
+  position: relative; z-index: 1;
+}
+
+/* ══════════════════════════════════
+   LOADING SPINNER
+══════════════════════════════════ */
+#loadingOverlay {
+  position: fixed; inset: 0; z-index: 9998;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 16px;
+}
+.spinner {
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 3px solid var(--border2);
+  border-top-color: var(--gold);
+  animation: spin .8s linear infinite;
+}
+#loadingOverlay p { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .15em; }
+
+/* ══════════════════════════════════
+   ANIMATIONS
+══════════════════════════════════ */
+@keyframes pulse    { 0%,100%{opacity:1} 50%{opacity:.4} }
+@keyframes livePulse{ 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.6;transform:scale(.85)} }
+@keyframes spin     { to{transform:rotate(360deg)} }
+@keyframes fadeUp   { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
+
+@media(max-width:480px) {
+  .cand-name { font-size: 21px; }
+  .nav-row { flex-wrap: wrap; }
+  .keypad-panel, .guide-panel { padding: 15px; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING OVERLAY -->
+<div id="loadingOverlay">
+  <div class="spinner"></div>
+  <p>Connecting to Firebase…</p>
+</div>
+
+<!-- ══ LOGIN VIEW ══════════════════════════════════ -->
+<div class="view" id="loginView">
+  <div class="login-card">
+    <div class="login-crown">
+      <div class="crown-icon">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M2 20h20v2H2zM4 8l4 4 4-6 4 6 4-4 2 10H2L4 8z"/></svg>
+      </div>
+      <div class="login-title">Miss Akilianos 2026</div>
+      <div class="login-sub">Official Judging Terminal</div>
+    </div>
+
+    <!-- EVENT SELECTOR -->
+    <div class="event-selector">
+      <span class="field-label">Select Event</span>
+      <div class="event-btns">
+        <button class="event-btn" id="btnPrelim" onclick="selectEvent('preliminaries')">
+          <span class="ev-icon">🌟</span>
+          <span class="ev-name">Preliminaries</span>
+          <span class="ev-sub">Pre-pageant round</span>
+        </button>
+        <button class="event-btn" id="btnCorona" onclick="selectEvent('coronation')">
+          <span class="ev-icon">👑</span>
+          <span class="ev-name">Coronation Night</span>
+          <span class="ev-sub">Final competition</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- JUDGE SELECTOR -->
+    <div class="judge-selector">
+      <span class="field-label">Select Your Name</span>
+      <select class="judge-select" id="judgeSelect">
+        <option value="">— Choose judge —</option>
+        <option value="J1">Mark Sabong John</option>
+        <option value="J2">Lea Contast</option>
+        <option value="J3">Rina Linaco</option>
+        <option value="J4">Elenor Castin</option>
+        <option value="J5">Alima Caston</option>
+        <option value="J6">Mayson Danmila</option>
+      </select>
+    </div>
+
+    <!-- PASSWORD -->
+    <div class="pw-field">
+      <span class="field-label">Access Password</span>
+      <input class="pw-input" type="password" id="pwInput" placeholder="Enter password…" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"/>
+    </div>
+
+    <div class="login-error" id="loginError"></div>
+
+    <button class="btn-login" id="btnLogin" onclick="doLogin()">Enter Judging Terminal</button>
+  </div>
+</div>
+
+<!-- ══ SCORING VIEW ════════════════════════════════ -->
+<div class="view" id="scoringView">
+  <header>
+    <div class="hdr-brand">
+      <div class="hdr-icon">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M2 20h20v2H2zM4 8l4 4 4-6 4 6 4-4 2 10H2L4 8z"/></svg>
+      </div>
+      <div>
+        <div class="hdr-sub">Official Judging Terminal</div>
+        <div class="hdr-title">MISS AKILIANOS 2026</div>
+      </div>
+    </div>
+
+    <div class="hdr-center">
+      <span class="event-pill" id="hdrEventPill">Preliminaries</span>
+      <span class="live-badge"><span class="live-dot"></span>LIVE</span>
+    </div>
+
+    <div class="hdr-right">
+      <span class="judge-pill">Judge: <span id="hdrJudgeName">—</span></span>
+      <button class="btn-logout" onclick="doLogout()">Logout</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- CANDIDATE SPOTLIGHT -->
+    <section class="spotlight">
+      <div class="spotlight-bar"></div>
+      <div style="display:flex;align-items:center;gap:14px">
+        <div class="cand-avatar">
+          <svg viewBox="0 0 24 24"><path d="M2 20h20v2H2zM4 8l4 4 4-6 4 6 4-4 2 10H2L4 8z"/></svg>
+        </div>
+        <div class="cand-meta">
+          <div class="cand-badges">
+            <span class="badge badge-gold" id="delegateBadge">Delegate 1 of 12</span>
+            <span class="badge badge-green" id="scoredBadge" style="display:none">✓ Scored</span>
+          </div>
+          <div class="cand-name" id="candName">ABOG</div>
+          <div class="cand-role">Municipal Representative</div>
+        </div>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn-nav" id="btnPrev" onclick="prevCandidate()" disabled>
+          <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <div class="jump-wrap">
+          <span class="jump-lbl">Jump Directory</span>
+          <select class="jump-sel" id="jumpSel" onchange="jumpTo(this.value)"></select>
+        </div>
+        <button class="btn-next" id="btnNext" onclick="advanceCandidate()">
+          Next <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- LIVE SCOREBOARD -->
+    <section class="scoreboard">
+      <div class="sb-header">
+        <span>Live Scoreboard Monitor</span>
+        <span class="sb-live">● Syncing with all judges in real-time</span>
+      </div>
+      <div class="board-row">
+        <div class="profile-block">
+          <div class="profile-num" id="boardNum">#01</div>
+          <div>
+            <div class="profile-name" id="boardCandName">ABOG</div>
+            <div class="profile-status">Active</div>
+          </div>
+        </div>
+        <div class="judges-row" id="judgesRow"></div>
+        <div class="avg-card">
+          <div class="avg-lbl">Average</div>
+          <div class="avg-val" id="avgVal">0.00</div>
+          <div class="avg-sub">from 6 judges</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOTTOM GRID -->
+    <div class="bottom-grid">
+      <!-- GUIDE -->
+      <div class="guide-panel">
+        <div>
+          <div class="gp-title">
+            <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Active Judge Profile
+          </div>
+          <div class="judge-box">
+            <div class="jb-lbl">Scoring Authority</div>
+            <div class="jb-name" id="gpJudgeName">—</div>
+            <p class="jb-desc">Your score is submitted directly to Firebase and visible to all devices in real time.</p>
+          </div>
+          <div class="stats">
+            <div class="stat-row"><span>Event:</span><span class="sv gold" id="statEvent">—</span></div>
+            <div class="stat-row"><span>Candidate:</span><span class="sv" id="statCand">—</span></div>
+            <div class="stat-row"><span>Score Range:</span><span class="sv">1.0 — 10.0</span></div>
+            <div class="stat-row"><span>My Score:</span><span class="sv g" id="statMyScore">Not yet scored</span></div>
+          </div>
+        </div>
+        <button class="btn-advance" onclick="advanceCandidate()">
+          <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          Lock &amp; Advance Delegate
+        </button>
+      </div>
+
+      <!-- KEYPAD -->
+      <div class="keypad-panel">
+        <div class="disp-hdr">
+          <span>Score Input</span>
+          <span class="disp-limit">Max: 10.0</span>
+        </div>
+
+        <div class="score-display">
+          <span class="disp-judge" id="dispJudge">JUDGE score:</span>
+          <div style="display:flex;align-items:baseline;gap:4px">
+            <span class="disp-val" id="dispVal">0.0</span>
+            <span class="disp-den">/ 10</span>
+          </div>
+        </div>
+
+        <div class="keypad-grid">
+          <button class="key key-ac"  onclick="keyClear()">AC</button>
+          <button class="key key-10"  onclick="keyPress('10')">10</button>
+          <button class="key key-bs"  onclick="keyBs()">⌫</button>
+          <button class="key key-num" onclick="keyPress('7')">7</button>
+          <button class="key key-num" onclick="keyPress('8')">8</button>
+          <button class="key key-num" onclick="keyPress('9')">9</button>
+          <button class="key key-num" onclick="keyPress('4')">4</button>
+          <button class="key key-num" onclick="keyPress('5')">5</button>
+          <button class="key key-num" onclick="keyPress('6')">6</button>
+          <button class="key key-num" onclick="keyPress('1')">1</button>
+          <button class="key key-num" onclick="keyPress('2')">2</button>
+          <button class="key key-num" onclick="keyPress('3')">3</button>
+          <button class="key key-blank" disabled></button>
+          <button class="key key-num" onclick="keyPress('0')">0</button>
+          <button class="key key-dot" onclick="keyPress('.')">.</button>
+        </div>
+
+        <button class="btn-confirm off" id="btnConfirm" onclick="confirmScore()">
+          Confirm Score &amp; Submit ❯
+        </button>
+      </div>
+    </div>
+
+    <div class="skip-link">
+      <button onclick="showLeaderboard()">View Live Leaderboard &amp; Rankings</button>
+    </div>
+  </main>
+</div>
+
+<!-- ══ LEADERBOARD VIEW ════════════════════════════ -->
+<div class="view" id="lbView">
+  <header>
+    <div class="hdr-brand">
+      <div class="hdr-icon">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M2 20h20v2H2zM4 8l4 4 4-6 4 6 4-4 2 10H2L4 8z"/></svg>
+      </div>
+      <div>
+        <div class="hdr-sub">Official Judging Terminal</div>
+        <div class="hdr-title">MISS AKILIANOS 2026</div>
+      </div>
+    </div>
+    <div class="hdr-center">
+      <span class="event-pill" id="lbEventPill">Preliminaries</span>
+      <span class="live-badge"><span class="live-dot"></span>LIVE</span>
+    </div>
+    <div class="hdr-right">
+      <span class="judge-pill">Judge: <span id="lbJudgeName">—</span></span>
+      <button class="btn-logout" onclick="doLogout()">Logout</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="lb-card">
+      <svg class="lb-trophy" viewBox="0 0 24 24">
+        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+        <path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+        <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+        <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+      </svg>
+      <div class="lb-hdr">
+        <div class="lb-title">Live Rankings</div>
+        <div class="lb-sub" id="lbSubTitle">Miss Akilianos 2026 — Preliminaries</div>
+      </div>
+      <div class="lb-list" id="lbList"></div>
+      <div class="lb-foot">
+        <button class="btn-back-lb" onclick="backToScoring()">← Back to Scoring</button>
+        <button class="btn-reset-lb" onclick="confirmReset()">Reset All Scores</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="toast"><span id="toastIcon">✦</span><span id="toastMsg"></span></div>
+<footer><p>Terminal ID: AKILI-REEL-2026 • Firebase Live Sync • Encrypted Judges Interface</p></footer>
+
+<!-- ══ FIREBASE + APP SCRIPT ════════════════════════════════════════════ -->
+<script type="module">
+import { initializeApp }                              from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, set, onValue, get, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+// ── FIREBASE CONFIG ───────────────────────────────────────────────────
+const firebaseConfig = {
+  apiKey: "AIzaSyCI5PoaBgBowOLZ33f63RA9R6U7HPwfX-4",
+  authDomain: "miss-akilianos-2026.firebaseapp.com",
+  projectId: "miss-akilianos-2026",
+  storageBucket: "miss-akilianos-2026.firebasestorage.app",
+  messagingSenderId: "418128240431",
+  appId: "1:418128240431:web:3a5ea51c11814d50c5cbda",
+  databaseURL: "https://miss-akilianos-2026-default-rtdb.firebaseio.com/"
+};
+
+const app = initializeApp(firebaseConfig);
+const db  = getDatabase(app);
+
+// ── DATA ──────────────────────────────────────────────────────────────
+const CANDIDATES = [
+  "Abog","Calibaba","Davog","Flores","Gayaman","Gumain",
+  "Justice City","Labeo","San Lorenzo","San Pedro","Yakani","Zambales"
+].sort();
+
+const JUDGES = {
+  J1: { name: "Mark Sabong John",  initials: "MJ" },
+  J2: { name: "Lea Contast",       initials: "LC" },
+  J3: { name: "Rina Linaco",       initials: "RL" },
+  J4: { name: "Elenor Castin",     initials: "EC" },
+  J5: { name: "Alima Caston",      initials: "AC" },
+  J6: { name: "Mayson Danmila",    initials: "MD" }
+};
+
+const PASSWORD = "AkilianosQueen2026Yakani";
+
+// ── STATE ─────────────────────────────────────────────────────────────
+let currentEvent    = null;   // 'preliminaries' | 'coronation'
+let currentJudgeId  = null;
+let currentCandIdx  = 0;
+let keypadInput     = "";
+let liveScores      = {};     // { candidateName: { J1: 8.5, J2: 9.0, ... } }
+let completedCands  = [];
+let unsubscribe     = null;
+let toastTimer      = null;
+
+// ── INIT: TEST DB & SHOW LOGIN ────────────────────────────────────────
+(async () => {
+  try {
+    const testRef = ref(db, 'ping');
+    await set(testRef, { t: Date.now() });
+    document.getElementById('loadingOverlay').style.display = 'none';
+    showView('loginView');
+  } catch(e) {
+    console.error('Firebase error:', e);
+    const p = document.querySelector('#loadingOverlay p');
+    p.textContent = 'DB Error: ' + (e.message || 'Check internet & Firebase rules');
+    p.style.color = '#ff5a5a';
+    setTimeout(() => {
+      document.getElementById('loadingOverlay').style.display = 'none';
+      showView('loginView');
+    }, 3000);
+  }
+})();
+
+// ── VIEW HELPERS ──────────────────────────────────────────────────────
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ── EVENT SELECTION ───────────────────────────────────────────────────
+window.selectEvent = function(ev) {
+  currentEvent = ev;
+  document.getElementById('btnPrelim').classList.toggle('selected', ev === 'preliminaries');
+  document.getElementById('btnCorona').classList.toggle('selected', ev === 'coronation');
+};
+
+// ── LOGIN ─────────────────────────────────────────────────────────────
+window.doLogin = function() {
+  const errEl   = document.getElementById('loginError');
+  const judgeId = document.getElementById('judgeSelect').value;
+  const pw      = document.getElementById('pwInput').value.trim();
+
+  errEl.classList.remove('show');
+
+  if (!currentEvent) { showError('Please select an event (Preliminaries or Coronation Night).'); return; }
+  if (!judgeId)      { showError('Please select your name from the list.'); return; }
+  if (!pw)           { showError('Please enter the access password.'); return; }
+  if (pw !== PASSWORD) { showError('Incorrect password. Please try again.'); return; }
+
+  currentJudgeId = judgeId;
+  bootScoringView();
+};
+
+function showError(msg) {
+  const el = document.getElementById('loginError');
+  el.textContent = msg;
+  el.classList.add('show');
+}
+
+// ── BOOT SCORING ──────────────────────────────────────────────────────
+function bootScoringView() {
+  // Build jump select
+  const sel = document.getElementById('jumpSel');
+  sel.innerHTML = '';
+  CANDIDATES.forEach((c, i) => {
+    const o = document.createElement('option');
+    o.value = i; o.textContent = `${i+1}. ${c}`;
+    sel.appendChild(o);
+  });
+
+  // Header pills
+  const evLabel = currentEvent === 'preliminaries' ? 'Preliminaries' : 'Coronation Night';
+  const evClass = currentEvent === 'preliminaries' ? 'prelim' : 'corona';
+  ['hdrEventPill','lbEventPill'].forEach(id => {
+    const el = document.getElementById(id);
+    el.textContent = evLabel;
+    el.className = `event-pill ${evClass}`;
+  });
+  document.getElementById('lbSubTitle').textContent = `Miss Akilianos 2026 — ${evLabel}`;
+
+  const jName = JUDGES[currentJudgeId].name;
+  document.getElementById('hdrJudgeName').textContent = jName;
+  document.getElementById('lbJudgeName').textContent  = jName;
+
+  // Subscribe to real-time Firebase
+  subscribeToScores();
+
+  showView('scoringView');
+  renderAll();
+}
+
+// ── FIREBASE REAL-TIME LISTENER ───────────────────────────────────────
+function subscribeToScores() {
+  if (unsubscribe) unsubscribe();
+  const scoresRef = ref(db, `scores/${currentEvent}`);
+  unsubscribe = onValue(scoresRef, snap => {
+    liveScores = snap.val() || {};
+    // Update completed list
+    completedCands = CANDIDATES.filter(c => {
+      const s = liveScores[c] || {};
+      return Object.keys(s).length === Object.keys(JUDGES).length;
+    });
+    renderAll();
+    if (document.getElementById('lbView').classList.contains('active')) renderLeaderboard();
+  });
+}
+
+// ── SUBMIT SCORE TO FIREBASE ──────────────────────────────────────────
+async function submitScore(candidateName, judgeId, score) {
+  const path = `scores/${currentEvent}/${candidateName}/${judgeId}`;
+  await set(ref(db, path), score);
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────
+function renderAll() {
+  const cand  = CANDIDATES[currentCandIdx];
+  const judge = JUDGES[currentJudgeId];
+
+  // Spotlight
+  document.getElementById('delegateBadge').textContent = `Delegate ${currentCandIdx+1} of ${CANDIDATES.length}`;
+  document.getElementById('candName').textContent = cand.toUpperCase();
+  document.getElementById('scoredBadge').style.display = completedCands.includes(cand) ? 'inline-flex' : 'none';
+
+  // Nav
+  document.getElementById('btnPrev').disabled = currentCandIdx === 0;
+  document.getElementById('jumpSel').value    = currentCandIdx;
+
+  // Board
+  document.getElementById('boardNum').textContent     = `#${String(currentCandIdx+1).padStart(2,'0')}`;
+  document.getElementById('boardCandName').textContent = cand.toUpperCase();
+  renderJudgeCards(cand);
+  document.getElementById('avgVal').textContent = calcAvg(cand);
+
+  // Guide
+  document.getElementById('gpJudgeName').textContent = judge.name;
+  document.getElementById('statEvent').textContent   = currentEvent === 'preliminaries' ? 'Preliminaries' : 'Coronation Night';
+  document.getElementById('statCand').textContent    = cand;
+
+  const myScore = liveScores[cand]?.[currentJudgeId];
+  document.getElementById('statMyScore').textContent = myScore !== undefined ? myScore.toFixed(1) : 'Not yet scored';
+
+  // Keypad display
+  document.getElementById('dispJudge').textContent = `${judge.name.split(' ')[0].toUpperCase()} score:`;
+  document.getElementById('dispVal').textContent   = keypadInput || '0.0';
+
+  // Confirm btn
+  const cb = document.getElementById('btnConfirm');
+  cb.className = keypadInput ? 'btn-confirm on' : 'btn-confirm off';
+}
+
+function renderJudgeCards(cand) {
+  const row = document.getElementById('judgesRow');
+  row.innerHTML = '';
+  Object.entries(JUDGES).forEach(([jid, jdata], idx) => {
+    const score   = liveScores[cand]?.[jid];
+    const isMe    = jid === currentJudgeId;
+    const isActive = idx === Object.keys(JUDGES).indexOf(currentJudgeId);
+
+    const card = document.createElement('div');
+    let cls = 'judge-card';
+    if (isMe) cls += ' mine';
+
+    card.className = cls;
+
+    const avatarCls = isMe
+      ? (isActive ? 'j-avatar mine-act' : 'j-avatar mine-idle')
+      : (isActive ? 'j-avatar act'      : 'j-avatar idle');
+
+    card.innerHTML = `
+      <div class="${avatarCls}">${jdata.initials}</div>
+      <div class="${isMe ? 'j-you' : 'j-name'}">${isMe ? 'YOU' : jdata.name.split(' ')[0]}</div>
+      <div class="j-score ${score !== undefined ? 'set' : 'unset'}">${score !== undefined ? score.toFixed(1) : '—'}</div>
+    `;
+    row.appendChild(card);
+  });
+}
+
+// ── CALCULATIONS ──────────────────────────────────────────────────────
+function calcAvg(cand) {
+  const scores = Object.values(liveScores[cand] || {});
+  if (!scores.length) return '0.00';
+  return (scores.reduce((a,b)=>a+b,0) / scores.length).toFixed(2);
+}
+
+function getLeaderboard() {
+  return CANDIDATES.map(c => ({
+    name: c,
+    avg: parseFloat(calcAvg(c)),
+    judgeCount: Object.keys(liveScores[c] || {}).length
+  })).sort((a,b) => b.avg - a.avg || a.name.localeCompare(b.name));
+}
+
+// ── KEYPAD ────────────────────────────────────────────────────────────
+window.keyPress = function(val) {
+  if (val === '10') { keypadInput = '10'; renderAll(); return; }
+  let next = keypadInput;
+  if (val === '.') {
+    if (!keypadInput)              next = '0.';
+    else if (!keypadInput.includes('.')) next = keypadInput + '.';
+    else return;
+  } else {
+    if (keypadInput === '0' && val === '0') return;
+    next = keypadInput + val;
+  }
+  const p = parseFloat(next);
+  if (!isNaN(p) && p > 10) { toast('Maximum score is 10.0', 'warn'); return; }
+  if (next.includes('.')) {
+    const parts = next.split('.');
+    if (parts[1] && parts[1].length > 1) return;
+  }
+  keypadInput = next; renderAll();
+};
+window.keyClear = function() { keypadInput = ''; renderAll(); };
+window.keyBs    = function() { keypadInput = keypadInput.slice(0,-1); renderAll(); };
+
+// ── CONFIRM SCORE ─────────────────────────────────────────────────────
+window.confirmScore = async function() {
+  if (!keypadInput || keypadInput === '.') { toast('Enter a valid score first', 'warn'); return; }
+  const num = parseFloat(keypadInput);
+  if (isNaN(num) || num < 1 || num > 10) { toast('Score must be between 1.0 and 10.0', 'warn'); return; }
+
+  const cand  = CANDIDATES[currentCandIdx];
+  const judge = JUDGES[currentJudgeId];
+
+  try {
+    await submitScore(cand, currentJudgeId, num);
+    toast(`✓ ${judge.name}: ${num.toFixed(1)} saved to Firebase`);
+    keypadInput = '';
+    renderAll();
+  } catch(e) {
+    toast('Firebase error — check your connection', 'warn');
+    console.error(e);
+  }
+};
+
+// ── NAVIGATION ────────────────────────────────────────────────────────
+window.advanceCandidate = function() {
+  const cand   = CANDIDATES[currentCandIdx];
+  const scored = Object.keys(liveScores[cand] || {}).length;
+  if (scored < Object.keys(JUDGES).length) {
+    toast('All 6 judges must submit scores first!', 'warn'); return;
+  }
+  if (currentCandIdx < CANDIDATES.length - 1) {
+    currentCandIdx++;
+    keypadInput = '';
+    renderAll();
+    toast(`Next: ${CANDIDATES[currentCandIdx]}`);
+  } else {
+    toast('All candidates scored! Showing Leaderboard.');
+    showLeaderboard();
+  }
+};
+
+window.prevCandidate = function() {
+  if (currentCandIdx > 0) {
+    currentCandIdx--; keypadInput = ''; renderAll();
+  }
+};
+
+window.jumpTo = function(idx) {
+  currentCandIdx = parseInt(idx,10); keypadInput = ''; renderAll();
+};
+
+// ── LEADERBOARD ───────────────────────────────────────────────────────
+window.showLeaderboard = function() {
+  renderLeaderboard();
+  showView('lbView');
+};
+
+function renderLeaderboard() {
+  const lb   = getLeaderboard();
+  const list = document.getElementById('lbList');
+  list.innerHTML = '';
+  lb.forEach((entry, i) => {
+    const row  = document.createElement('div');
+    const rCls = i===0?'lb-r1':i===1?'lb-r2':i===2?'lb-r3':'lb-rn';
+    const ccls = i===0?'rc1' :i===1?'rc2' :i===2?'rc3' :'rcn';
+    const nc   = i < 3 ? 't3' : 'ot';
+    const ac   = i < 3 ? 't3' : 'ot';
+    row.className = `lb-row ${rCls}`;
+    row.innerHTML = `
+      <div class="lb-left">
+        <div class="rank-circle ${ccls}">${i+1}</div>
+        <div>
+          <div class="lb-name ${nc}">${entry.name}</div>
+          <div class="lb-judges">Judges scored: ${entry.judgeCount} / 6</div>
+        </div>
+      </div>
+      <div class="lb-right">
+        <span class="lb-avg ${ac}">${entry.avg.toFixed(2)}</span>
+        <span class="lb-al">AVG</span>
+      </div>
+    `;
+    list.appendChild(row);
+  });
+}
+
+window.backToScoring = function() { showView('scoringView'); renderAll(); };
+
+window.confirmReset = function() {
+  if (confirm('⚠ This will delete ALL scores from Firebase for this event. Are you sure?')) resetAllScores();
+};
+
+async function resetAllScores() {
+  try {
+    await set(ref(db, `scores/${currentEvent}`), null);
+    liveScores = {}; completedCands = []; currentCandIdx = 0; keypadInput = '';
+    showView('scoringView'); renderAll();
+    toast('All scores cleared from Firebase.');
+  } catch(e) {
+    toast('Reset failed — check connection', 'warn');
+  }
+}
+
+// ── LOGOUT ────────────────────────────────────────────────────────────
+window.doLogout = function() {
+  if (unsubscribe) { unsubscribe(); unsubscribe = null; }
+  currentJudgeId = null; currentEvent = null;
+  currentCandIdx = 0; keypadInput = ''; liveScores = {};
+  document.getElementById('judgeSelect').value = '';
+  document.getElementById('pwInput').value     = '';
+  document.getElementById('loginError').classList.remove('show');
+  document.getElementById('btnPrelim').classList.remove('selected');
+  document.getElementById('btnCorona').classList.remove('selected');
+  showView('loginView');
+};
+
+// ── TOAST ─────────────────────────────────────────────────────────────
+function toast(msg, type) {
+  const el = document.getElementById('toast');
+  document.getElementById('toastIcon').textContent = type === 'warn' ? '⚠' : '✦';
+  document.getElementById('toastMsg').textContent  = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+</script>
+</body>
+</html>
