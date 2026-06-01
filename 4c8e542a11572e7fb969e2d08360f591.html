@@ -599,6 +599,119 @@ footer {
   .nav-row { flex-wrap: wrap; }
   .keypad-panel, .guide-panel { padding: 15px; }
 }
+
+/* ══════════════════════════════════
+   IT TEAM MONITOR
+══════════════════════════════════ */
+.it-mode-btn {
+  width: 100%; margin-top: 10px;
+  padding: 13px 10px; border-radius: 14px;
+  border: 2px solid rgba(74,158,255,.3);
+  background: rgba(74,158,255,.04); cursor: pointer;
+  text-align: center; transition: all .2s;
+  color: var(--blue); font-family: var(--display);
+  display: block;
+}
+.it-mode-btn:hover { border-color: var(--blue); background: rgba(74,158,255,.1); }
+.it-mode-btn.selected { border-color: var(--blue); background: rgba(74,158,255,.15); color: #7dc4ff; }
+.it-mode-btn .ev-icon { font-size: 24px; display: block; margin-bottom: 5px; }
+.it-mode-btn .ev-name { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; display: block; }
+.it-mode-btn .ev-sub  { font-family: var(--mono); font-size: 9px; color: inherit; display: block; margin-top: 2px; opacity: .7; }
+
+#itView main {
+  flex: 1; padding: 20px;
+  max-width: 960px; width: 100%;
+  margin: 0 auto;
+  display: flex; flex-direction: column; align-items: center; gap: 22px;
+}
+
+.it-spotlight-wrap {
+  display: flex; align-items: center; justify-content: space-between;
+  width: 100%; gap: 16px;
+}
+.it-spotlight { text-align: center; flex: 1; }
+.it-cand-num {
+  font-family: var(--mono); font-size: 11px; color: var(--gold);
+  text-transform: uppercase; letter-spacing: .2em; margin-bottom: 5px;
+}
+.it-cand-name {
+  font-family: var(--serif); font-size: 48px; font-weight: 900;
+  color: #fff; text-transform: uppercase; letter-spacing: .04em; line-height: 1;
+}
+.it-cand-sub {
+  font-family: var(--mono); font-size: 9px; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .15em; margin-top: 7px;
+}
+
+.it-scores-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 14px; width: 100%;
+}
+@media(max-width:620px) {
+  .it-scores-grid { grid-template-columns: repeat(2, 1fr); }
+  .it-cand-name { font-size: 32px; }
+}
+
+.it-judge-card {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: 20px; padding: 24px 14px;
+  display: flex; flex-direction: column; align-items: center; gap: 9px;
+  transition: background .35s, border-color .35s, box-shadow .35s;
+  position: relative;
+}
+.it-judge-card.scored {
+  background: rgba(14,207,138,.04);
+  border-color: rgba(14,207,138,.28);
+}
+.it-judge-card.flashing {
+  animation: scoreFlash .75s ease forwards;
+}
+.it-j-initials {
+  width: 50px; height: 50px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-weight: 700; font-size: 14px;
+  background: var(--raised); color: #94a3b8;
+  transition: background .35s, color .35s;
+}
+.it-judge-card.scored .it-j-initials { background: rgba(14,207,138,.18); color: var(--green); }
+.it-j-name {
+  font-family: var(--mono); font-size: 9px; color: var(--muted);
+  text-align: center; text-transform: uppercase; letter-spacing: .06em;
+}
+.it-score-val {
+  font-family: var(--mono); font-size: 46px; font-weight: 900;
+  color: var(--dim); line-height: 1; transition: color .35s;
+}
+.it-judge-card.scored .it-score-val { color: var(--green2); }
+
+.it-avg-section {
+  background: var(--surface);
+  border: 2px solid rgba(212,168,67,.32);
+  border-radius: 24px; padding: 22px 56px;
+  text-align: center;
+  box-shadow: 0 0 40px rgba(212,168,67,.07);
+}
+.it-avg-lbl {
+  font-family: var(--mono); font-size: 10px; color: var(--gold);
+  text-transform: uppercase; letter-spacing: .22em; margin-bottom: 5px;
+}
+.it-avg-val {
+  font-family: var(--mono); font-size: 68px; font-weight: 900;
+  color: var(--gold2); letter-spacing: -.03em; line-height: 1;
+}
+.it-avg-sub {
+  font-family: var(--mono); font-size: 9px; color: var(--dim); margin-top: 7px;
+}
+
+@keyframes scoreFlash {
+  0%   { box-shadow: none; }
+  28%  {
+    box-shadow: 0 0 0 3px rgba(14,207,138,.55), 0 0 44px rgba(14,207,138,.45);
+    background: rgba(14,207,138,.16);
+    border-color: var(--green);
+  }
+  100% { box-shadow: none; background: rgba(14,207,138,.04); border-color: rgba(14,207,138,.28); }
+}
 </style>
 </head>
 <body>
@@ -635,10 +748,16 @@ footer {
           <span class="ev-sub">Final competition</span>
         </button>
       </div>
+      <!-- IT TEAM MONITOR BUTTON -->
+      <button class="it-mode-btn" id="btnITTeam" onclick="selectITMode()">
+        <span class="ev-icon">🖥️</span>
+        <span class="ev-name">IT Team Monitor</span>
+        <span class="ev-sub">Live scores display only — no scoring access</span>
+      </button>
     </div>
 
     <!-- JUDGE SELECTOR -->
-    <div class="judge-selector">
+    <div class="judge-selector" id="judgeSelector">
       <span class="field-label">Select Your Name</span>
       <select class="judge-select" id="judgeSelect">
         <option value="">— Choose judge —</option>
@@ -858,6 +977,56 @@ footer {
 </div>
 
 <div id="toast"><span id="toastIcon">✦</span><span id="toastMsg"></span></div>
+
+<!-- ══ IT TEAM MONITOR VIEW ══════════════════════════ -->
+<div class="view" id="itView">
+  <header>
+    <div class="hdr-brand">
+      <div class="hdr-icon">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M2 20h20v2H2zM4 8l4 4 4-6 4 6 4-4 2 10H2L4 8z"/></svg>
+      </div>
+      <div>
+        <div class="hdr-sub">IT Monitor · Live Scores Only</div>
+        <div class="hdr-title">MISS AKILIANOS 2026</div>
+      </div>
+    </div>
+    <div class="hdr-center">
+      <span class="event-pill" id="itEventPill">Preliminaries</span>
+      <span class="live-badge"><span class="live-dot"></span>LIVE</span>
+    </div>
+    <div class="hdr-right">
+      <span class="judge-pill" style="color:var(--blue);border-color:rgba(74,158,255,.35);">🖥️ IT MONITOR</span>
+      <button class="btn-logout" onclick="doLogout()">Logout</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- CANDIDATE NAVIGATOR -->
+    <div class="it-spotlight-wrap">
+      <button class="btn-nav" id="itBtnPrev" onclick="itPrev()" disabled>
+        <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <div class="it-spotlight">
+        <div class="it-cand-num" id="itCandNum">DELEGATE 1 OF 12</div>
+        <div class="it-cand-name" id="itCandName">—</div>
+        <div class="it-cand-sub">Municipal Representative</div>
+      </div>
+      <button class="btn-nav" id="itBtnNext" onclick="itNext()">
+        <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+
+    <!-- LIVE JUDGE SCORE CARDS -->
+    <div class="it-scores-grid" id="itScoresGrid"></div>
+
+    <!-- AVERAGE DISPLAY -->
+    <div class="it-avg-section">
+      <div class="it-avg-lbl">Live Average Score</div>
+      <div class="it-avg-val" id="itAvgVal">—</div>
+      <div class="it-avg-sub" id="itAvgSub">Waiting for scores…</div>
+    </div>
+  </main>
+</div>
 <footer><p>Terminal ID: AKILI-REEL-2026 • Firebase Live Sync • Encrypted Judges Interface</p></footer>
 
 <!-- ══ FIREBASE + APP SCRIPT ════════════════════════════════════════════ -->
@@ -905,6 +1074,10 @@ let liveScores      = {};     // { candidateName: { J1: 8.5, J2: 9.0, ... } }
 let completedCands  = [];
 let unsubscribe     = null;
 let toastTimer      = null;
+let isItMode        = false;
+let itCandIdx       = 0;
+let prevItScores    = {};
+let itFirstLoad     = true;
 
 // ── INIT: TEST DB & SHOW LOGIN ────────────────────────────────────────
 (async () => {
@@ -938,6 +1111,16 @@ window.selectEvent = function(ev) {
   document.getElementById('btnCorona').classList.toggle('selected', ev === 'coronation');
 };
 
+// ── IT TEAM MODE TOGGLE ───────────────────────────────────────────────
+window.selectITMode = function() {
+  isItMode = !isItMode;
+  document.getElementById('btnITTeam').classList.toggle('selected', isItMode);
+  document.getElementById('judgeSelector').style.display = isItMode ? 'none' : 'block';
+  if (isItMode) {
+    document.getElementById('judgeSelect').value = '';
+  }
+};
+
 // ── LOGIN ─────────────────────────────────────────────────────────────
 window.doLogin = function() {
   const errEl   = document.getElementById('loginError');
@@ -947,12 +1130,16 @@ window.doLogin = function() {
   errEl.classList.remove('show');
 
   if (!currentEvent) { showError('Please select an event (Preliminaries or Coronation Night).'); return; }
-  if (!judgeId)      { showError('Please select your name from the list.'); return; }
+  if (!isItMode && !judgeId) { showError('Please select your name from the list.'); return; }
   if (!pw)           { showError('Please enter the access password.'); return; }
   if (pw !== PASSWORD) { showError('Incorrect password. Please try again.'); return; }
 
-  currentJudgeId = judgeId;
-  bootScoringView();
+  if (isItMode) {
+    bootItView();
+  } else {
+    currentJudgeId = judgeId;
+    bootScoringView();
+  }
 };
 
 function showError(msg) {
@@ -998,14 +1185,21 @@ function subscribeToScores() {
   if (unsubscribe) unsubscribe();
   const scoresRef = ref(db, `scores/${currentEvent}`);
   unsubscribe = onValue(scoresRef, snap => {
-    liveScores = snap.val() || {};
+    const newScores = snap.val() || {};
+    const prevForFlash = JSON.parse(JSON.stringify(prevItScores));
+    liveScores = newScores;
     // Update completed list
     completedCands = CANDIDATES.filter(c => {
       const s = liveScores[c] || {};
       return Object.keys(s).length === Object.keys(JUDGES).length;
     });
+    prevItScores = JSON.parse(JSON.stringify(liveScores));
     renderAll();
     if (document.getElementById('lbView').classList.contains('active')) renderLeaderboard();
+    if (document.getElementById('itView').classList.contains('active')) {
+      renderItView();
+      detectAndFlash(newScores, prevForFlash);
+    }
   });
 }
 
@@ -1017,6 +1211,7 @@ async function submitScore(candidateName, judgeId, score) {
 
 // ── RENDER ────────────────────────────────────────────────────────────
 function renderAll() {
+  if (isItMode) return; // IT mode uses its own render pipeline
   const cand  = CANDIDATES[currentCandIdx];
   const judge = JUDGES[currentJudgeId];
 
@@ -1221,12 +1416,93 @@ window.doLogout = function() {
   if (unsubscribe) { unsubscribe(); unsubscribe = null; }
   currentJudgeId = null; currentEvent = null;
   currentCandIdx = 0; keypadInput = ''; liveScores = {};
+  isItMode = false; itCandIdx = 0; prevItScores = {}; itFirstLoad = true;
   document.getElementById('judgeSelect').value = '';
   document.getElementById('pwInput').value     = '';
   document.getElementById('loginError').classList.remove('show');
   document.getElementById('btnPrelim').classList.remove('selected');
   document.getElementById('btnCorona').classList.remove('selected');
+  document.getElementById('btnITTeam').classList.remove('selected');
+  document.getElementById('judgeSelector').style.display = 'block';
   showView('loginView');
+};
+
+// ── IT TEAM MONITOR BOOT ─────────────────────────────────────────────
+function bootItView() {
+  itCandIdx = 0;
+  prevItScores = {};
+  itFirstLoad = true;
+
+  const evLabel = currentEvent === 'preliminaries' ? 'Preliminaries' : 'Coronation Night';
+  const evClass = currentEvent === 'preliminaries' ? 'prelim' : 'corona';
+  const pill = document.getElementById('itEventPill');
+  pill.textContent = evLabel;
+  pill.className   = `event-pill ${evClass}`;
+
+  subscribeToScores();
+  showView('itView');
+  renderItView();
+}
+
+function renderItView() {
+  const cand = CANDIDATES[itCandIdx];
+  document.getElementById('itCandNum').textContent  = `DELEGATE ${itCandIdx + 1} OF ${CANDIDATES.length}`;
+  document.getElementById('itCandName').textContent = cand.toUpperCase();
+  document.getElementById('itBtnPrev').disabled     = itCandIdx === 0;
+  document.getElementById('itBtnNext').disabled     = itCandIdx === CANDIDATES.length - 1;
+
+  renderItJudgeCards(cand);
+
+  const avg     = calcAvg(cand);
+  const scored  = Object.keys(liveScores[cand] || {}).length;
+  const total   = Object.keys(JUDGES).length;
+  document.getElementById('itAvgVal').textContent = parseFloat(avg) > 0 ? avg : '—';
+  document.getElementById('itAvgSub').textContent = scored > 0
+    ? `Based on ${scored} of ${total} judges`
+    : 'Waiting for scores…';
+}
+
+function renderItJudgeCards(cand) {
+  const grid = document.getElementById('itScoresGrid');
+  grid.innerHTML = '';
+  Object.entries(JUDGES).forEach(([jid, jdata]) => {
+    const score    = liveScores[cand]?.[jid];
+    const hasScore = score !== undefined;
+    const card = document.createElement('div');
+    card.className = `it-judge-card${hasScore ? ' scored' : ''}`;
+    card.id        = `it-card-${jid}`;
+    card.innerHTML = `
+      <div class="it-j-initials">${jdata.initials}</div>
+      <div class="it-j-name">${jdata.name}</div>
+      <div class="it-score-val">${hasScore ? score.toFixed(1) : '—'}</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function detectAndFlash(newScores, prevScores) {
+  if (itFirstLoad) { itFirstLoad = false; return; }
+  const cand = CANDIDATES[itCandIdx];
+  Object.keys(JUDGES).forEach(jid => {
+    const prev = prevScores[cand]?.[jid];
+    const curr = newScores[cand]?.[jid];
+    if (curr !== undefined && curr !== prev) {
+      const card = document.getElementById(`it-card-${jid}`);
+      if (card) {
+        card.classList.remove('flashing');
+        void card.offsetWidth;
+        card.classList.add('flashing');
+        card.addEventListener('animationend', () => card.classList.remove('flashing'), { once: true });
+      }
+    }
+  });
+}
+
+window.itPrev = function() {
+  if (itCandIdx > 0) { itCandIdx--; renderItView(); }
+};
+window.itNext = function() {
+  if (itCandIdx < CANDIDATES.length - 1) { itCandIdx++; renderItView(); }
 };
 
 // ── TOAST ─────────────────────────────────────────────────────────────
